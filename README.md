@@ -1,64 +1,67 @@
-# H59 Band Companion
+# h59-band-application
 
-A Flutter companion app for the screenless **H59** smart band (`H59_BA06`),
-connected over BLE. It shows real band-derived data; it never fabricates health
-readings.
+A Flutter BLE companion app for the screenless **H59** smart band (`H59_BA06`), built around a reverse-engineered GATT protocol and strict real-data-only reporting.
 
-**New agent? Start with [`docs/HANDOVER.md`](docs/HANDOVER.md).**
-Follow [`AGENTS.md`](AGENTS.md) for repository rules.
+![Flutter](https://img.shields.io/badge/Flutter-3.35-02569B?style=flat-square&logo=flutter)
+![Dart](https://img.shields.io/badge/Dart-3.9-0175C2?style=flat-square&logo=dart)
+![Protocol](https://img.shields.io/badge/BLE-Reverse%20Engineered-orange?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 
-## Build and test
+---
 
-Required by the repository: Flutter 3.35.7 / Dart 3.9.2 / JDK 17.
+## Why This Exists
 
-```powershell
+Most budget screenless wearables lock users into noisy vendor apps. This project reverse-engineers the H59 band's Bluetooth Low Energy protocol and provides a clean, transparent Android companion that:
+
+- **Never fabricates health readings** — unknown fields render as `—`.
+- **Protects notification privacy** — only category bytes are sent over BLE; message text, titles, senders, and package names stay on the phone.
+- **Reports real write state** — distinguishes phone BLE stack write acceptance from band acknowledgement.
+- **Supports optional AI summaries** — opt-in Gemini insights over aggregated stats only (never raw sensor samples or notification text).
+
+---
+
+## App Structure
+
+| Tab | What It Shows |
+| :--- | :--- |
+| **Today** | Heart rate, steps, sleep, battery, highlights & quick actions |
+| **Insights** | Heart rate, steps, sleep & SpO₂ trends, statistics & optional Gemini report |
+| **Track** | Band-derived activity, sleep, sport, naps & workouts |
+| **Band** | Connection state, battery, firmware, find band & recent events |
+| **Settings** | Controls, reminders, alerts, permissions, privacy, data & AI configuration |
+
+---
+
+## Documentation
+
+- [`docs/README.md`](docs/README.md) — Documentation index
+- [`docs/REALNESS.md`](docs/REALNESS.md) — Real-data honesty ledger
+- `docs/RE_*.md` — BLE protocol reverse-engineering notes
+- [`docs/UX_AUDIT.md`](docs/UX_AUDIT.md) — UI & navigation audit
+
+---
+
+## Build & Run
+
+Requires **Flutter 3.35.7**, **Dart 3.9.2**, and **JDK 17**.
+
+```bash
+git clone https://github.com/krishnakrsingh/h59-band-application
+cd h59-band-application
 flutter analyze --no-pub
 flutter test --no-pub
 flutter build apk --debug --no-pub
 ```
 
-Install on a connected device:
-
+Install on a connected Android device:
 ```powershell
 adb devices
 adb -s <device> install -r build\app\outputs\flutter-apk\app-debug.apk
-adb shell am force-stop com.qcwireless.qcwatch
+adb shell am force-stop com.qcwireless.qcwatch   # releases vendor GATT lock
 ```
 
-The vendor app holds the band's GATT connection; stop it before testing.
+---
 
-## Product shape
+## License
 
-Five tabs:
-
-- **Today** — heart rate, steps, sleep, battery, highlights, quick actions.
-- **Insights** — heart rate / steps / sleep / SpO₂, ranges, statistics,
-  optional Gemini report.
-- **Track** — band-derived activity, sleep, sport, naps, band workouts.
-- **Band** — connection, battery, firmware, find band, last events.
-- **Settings** — band and app controls, reminders, alerts, permissions,
-  privacy, data, AI, about.
-
-Additional pushed pages include sleep, sport, alarms, vitals, device control,
-data, AI, permissions and push rules. See [`docs/UX_AUDIT.md`](docs/UX_AUDIT.md)
-for the current audit and a recommended consolidation.
-
-## Privacy and honesty
-
-- Unknown data renders as `—`; nothing is invented.
-- Only notification **category bytes** go to the band; message text, titles,
-  senders and package names stay on the phone.
-- `sendRaw` means the phone's BLE stack accepted a write, **not** band-side
-  acknowledgement; toasts say "sent", never "done".
-- AI insights are opt-in. Gemini receives aggregated health data, never raw
-  sensor samples or notification text. Requires a valid Gemini API key
-  (`GEMINI_API_KEY`, or **Settings → AI → Gemini API key**).
-- The screenless H59 has no watchface, OTA, camera, ECG, GPS, music, weather,
-  contacts, temperature, blood-sugar, UV or body-battery feature.
-
-## Documentation
-
-See [`docs/README.md`](docs/README.md).
-
-Honesty ledger: [`docs/REALNESS.md`](docs/REALNESS.md).
-Protocol reverse engineering: `docs/RE_*.md`.
+[MIT](LICENSE) · [krishnakr.com](https://krishnakr.com)
